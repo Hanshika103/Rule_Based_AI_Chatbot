@@ -1,0 +1,62 @@
+{
+  "intents": [
+    {
+      "tag": "greeting",
+      "patterns": [
+        "hello",
+        "hi",
+        "hey"
+      ],
+      "responses": [
+        "Hello! How can I help you?"
+      ]
+    },
+    {
+      "tag": "goodbye",
+      "patterns": [
+        "bye",
+        "goodbye"
+      ],
+      "responses": [
+        "Goodbye! Have a nice day."
+      ]
+    },
+    {
+      "tag": "thanks",
+      "patterns": [
+        "thanks",
+        "thank you"
+      ],
+      "responses": [
+        "You're welcome!"
+      ]
+    },
+    {
+      "tag": "joke",
+      "patterns": [
+        "tell me a joke"
+      ],
+      "responses": [
+        "Why did the computer go to the doctor? Because it had a virus!"
+      ]
+    },
+    {
+      "tag": "time",
+      "patterns": [
+        "time"
+      ],
+      "responses": [
+        "I cannot check live time yet."
+      ]
+    },
+    {
+      "tag": "date",
+      "patterns": [
+        "date"
+      ],
+      "responses": [
+        "I cannot check live date yet."
+      ]
+    }
+  ]
+}

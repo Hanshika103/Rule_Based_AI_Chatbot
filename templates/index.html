@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuralChat — Rule-Based AI Chatbot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+<!-- ─── Sidebar ─────────────────────────────────────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="32" height="32" rx="8" fill="url(#grad)"/>
+          <circle cx="16" cy="14" r="5" fill="white" opacity="0.9"/>
+          <path d="M8 25c0-4.418 3.582-8 8-8s8 3.582 8 8" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+          <defs>
+            <linearGradient id="grad" x1="0" y1="0" x2="32" y2="32">
+              <stop offset="0%" stop-color="#6366f1"/>
+              <stop offset="100%" stop-color="#8b5cf6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <span class="logo-text">NeuralChat</span>
+    </div>
+    <button class="sidebar-toggle" onclick="toggleSidebar()" title="Close sidebar">✕</button>
+  </div>
+
+  <div class="sidebar-section">
+    <p class="section-label">Capabilities</p>
+    <div class="capability-list" id="capabilityList">
+      <!-- Populated dynamically -->
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <p class="section-label">Actions</p>
+    <button class="action-btn" onclick="clearChat()">🗑 Clear Conversation</button>
+    <button class="action-btn" onclick="openAddIntent()">➕ Add New Intent</button>
+    <button class="action-btn" onclick="reloadIntents()">🔄 Reload Intents</button>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="status-dot" id="statusDot"></div>
+    <span class="status-text" id="statusText">Connecting…</span>
+  </div>
+</aside>
+
+<!-- ─── Main Chat Area ───────────────────────────────────────────────────── -->
+<main class="main" id="main">
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <button class="hamburger" onclick="toggleSidebar()" title="Open sidebar">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="topbar-info">
+      <h1 class="topbar-title">NeuralChat</h1>
+      <span class="topbar-sub">Rule-Based AI Assistant</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" onclick="clearChat()" title="Clear chat">🗑</button>
+    </div>
+  </header>
+
+  <!-- Messages -->
+  <section class="messages-area" id="messagesArea">
+    <!-- Welcome message injected by JS -->
+  </section>
+
+  <!-- Typing indicator -->
+  <div class="typing-indicator" id="typingIndicator" style="display:none;">
+    <div class="typing-bubble">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+    <span>NeuralChat is thinking…</span>
+  </div>
+
+  <!-- Input Bar -->
+  <footer class="input-bar">
+    <div class="input-wrapper">
+      <textarea
+        id="userInput"
+        class="chat-input"
+        placeholder="Ask me anything…"
+        rows="1"
+        autocomplete="off"
+        spellcheck="true"
+      ></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M22 2L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="quick-prompts">
+      <button class="quick-btn" onclick="setInput('Tell me a joke 😄')">Tell me a joke</button>
+      <button class="quick-btn" onclick="setInput('Motivate me 💪')">Motivate me</button>
+      <button class="quick-btn" onclick="setInput('What time is it?')">Current time</button>
+      <button class="quick-btn" onclick="setInput('25 * 4 + 10')">Calculate</button>
+    </div>
+  </footer>
+</main>
+
+<!-- ─── Add Intent Modal ─────────────────────────────────────────────────── -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="intentModal">
+    <div class="modal-header">
+      <h2>Add New Intent</h2>
+      <button class="modal-close" onclick="closeAddIntent()">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="form-label">Intent Tag <span class="required">*</span></label>
+      <input type="text" id="intentTag" class="form-input" placeholder="e.g. sports_info" />
+
+      <label class="form-label">Patterns (one per line) <span class="required">*</span></label>
+      <textarea id="intentPatterns" class="form-textarea" placeholder="e.g.&#10;who won the match&#10;latest sports news&#10;sports update" rows="4"></textarea>
+
+      <label class="form-label">Responses (one per line) <span class="required">*</span></label>
+      <textarea id="intentResponses" class="form-textarea" placeholder="e.g.&#10;I don't have live sports data, but check ESPN!&#10;Try ESPN or Google for the latest scores!" rows="4"></textarea>
+
+      <div id="modalError" class="modal-error" style="display:none;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeAddIntent()">Cancel</button>
+      <button class="btn-primary" onclick="submitIntent()">Add Intent</button>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+</body>
+</html>
